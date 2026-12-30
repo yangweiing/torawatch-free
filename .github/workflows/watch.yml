@@ -1,0 +1,45 @@
+name: 蹲本子监控 (ToraWatch)
+
+on:
+  schedule:
+    # 每 5 分钟自动检查一次（GitHub 免费定时任务，无需绑卡）
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_bark:
+        description: '顺便发一条测试推送到手机 Bark'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 检查是否需要安装 Melonbooks 指纹支持
+        run: |
+          if grep -qi "melonbooks.co.jp" books.txt; then
+            pip install -q curl_cffi
+          fi
+
+      - name: 检查库存并推送 Bark
+        env:
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+          TEST_BARK: ${{ inputs.test_bark }}
+        run: python3 check.py
+
+      - name: 保存库存状态（仅状态变化时更新）
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "torawatch-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "update stock state"
+            git push || true
+          fi
