@@ -1,0 +1,6 @@
+# 每行放一本想蹲的本子，格式：书名备注 | 商品链接（也可以只贴链接）
+# 以 # 开头的行是注释，不会被监控
+# 支持站点：虎穴（ecs.toranoana.jp）、BOOTH（booth.pm）、Melonbooks / Fromagee（需配 PROXY_URL）
+
+# 示例（测试时可以删掉或换成你想蹲的本子）：
+BOOTH示例 | https://booth.pm/ja/items/8758979
